@@ -12,6 +12,13 @@
   margin: 2em;
 }
 
+.image {
+  min-width: 200px;
+  min-height: 200px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
 
 
 .creatPost-content {
