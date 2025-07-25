@@ -236,7 +236,7 @@ func GetUserName(db *sql.DB, From string) string {
 func GetUserID(db *sql.DB, username string) string {
 	fmt.Println("getting user id for", username)
 	// Prepare the SQL query to retrieve the user ID based on the username
-	query := "SELECT id FROM Users WHERE nickname = ?"
+	query := "SELECT id FROM Users WHERE  CONCAT(first_name, ' ', last_name)  = ?"
 	// Execute the query and retrieve the user ID
 	var userID string
 	err := db.QueryRow(query, username).Scan(&userID)
@@ -252,7 +252,7 @@ func GetID(username string) string {
 	defer db.Close()
 	fmt.Println("getting user id for", username)
 	// Prepare the SQL query to retrieve the user ID based on the username
-	query := "SELECT id FROM Users WHERE nickname = ?"
+	query := "SELECT id FROM Users WHERE CONCAT(first_name, ' ', last_name) = ?"
 	// Execute the query and retrieve the user ID
 	var userID string
 	err := db.QueryRow(query, username).Scan(&userID)
@@ -268,7 +268,7 @@ func getAllUsers(db *sql.DB, id string) []string {
 	//get public
 	fmt.Println("getting all users")
 	//get all follwoing
-	query := "SELECT following_id FROM followers WHERE follower_id = ? "
+	query := "SELECT following_id FROM followers WHERE follower_id = ? AND request_status_id =2 "
 	var names []string
 	rows, err := db.Query(query, id)
 	if err != nil {
@@ -290,7 +290,7 @@ func getAllUsers(db *sql.DB, id string) []string {
 	}
 	fmt.Println("names after getting all following", names)
 	// get all following
-	query = "SELECT follower_id FROM followers WHERE following_id = ? "
+	query = "SELECT follower_id FROM followers WHERE following_id = ? AND request_status_id =2 "
 
 	rows, err = db.Query(query, id)
 	if err != nil {
@@ -312,7 +312,7 @@ func getAllUsers(db *sql.DB, id string) []string {
 	//get public
 	fmt.Println("names after getting all following and followers", names)
 	fmt.Println("id is", id)
-	query = "SELECT nickname FROM users WHERE is_public = 1 AND id != ?"
+	query = "SELECT CONCAT(first_name, ' ', last_name) AS full_name FROM users WHERE is_public = 1 AND id != ?"
 	rows, err = db.Query(query, id)
 	if err != nil {
 		fmt.Printf("Server >> Error getting all users: %s", err)
