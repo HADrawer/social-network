@@ -1,16 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { socket } from "../utils/ws";
 import { FetchUserIDbySession } from '../utils/FetchUserIDbySession';
 import './ChattingScreen.css';
 import { useWebSocket } from "../contexts/WebSocketContext";
 
-
 // Helper function to format date
 const formatTimestamp = (dateString) => {
-  if (!dateString) return ''; // Handle cases where dateString might be undefined or null
+  if (!dateString) return '';
   const date = new Date(dateString);
   const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
+  const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   const hours = String(date.getHours()).padStart(2, '0');
   const minutes = String(date.getMinutes()).padStart(2, '0');
@@ -21,53 +20,59 @@ const formatTimestamp = (dateString) => {
 function ChattingScreen({ userName, onClose, chatHistory: initialChatHistory }) {
   const [messageText, setMessageText] = useState("");
   const [currentChatHistory, setCurrentChatHistory] = useState(initialChatHistory);
-    const { socket } = useWebSocket();
-  
+  const { socket } = useWebSocket();
+
+  const messagesEndRef = useRef(null);
 
   useEffect(() => {
     setCurrentChatHistory(initialChatHistory);
   }, [initialChatHistory]);
 
+  // Auto-scroll to bottom on update
+  useEffect(() => {
+    if (messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [currentChatHistory]);
+
+  // Listen for new messages
   useEffect(() => {
     const handleNewMessage = (event) => {
       const message = JSON.parse(event.data);
       if (message.type === "new" && (message.from === userName || message.to === userName)) {
-        // Ensure the received message has a createdat, or add one if missing (e.g., from server)
         const formattedMessage = {
           ...message,
-          createdat: message.createdat ? formatTimestamp(message.createdat) : formatTimestamp(new Date().toISOString()),
+          createdat: message.createdat
+            ? formatTimestamp(message.createdat)
+            : formatTimestamp(new Date().toISOString()),
         };
         setCurrentChatHistory((prevHistory) => [...prevHistory, formattedMessage]);
       }
     };
 
     socket.addEventListener("message", handleNewMessage);
-
-    return () => {
-      socket.removeEventListener("message", handleNewMessage);
-    };
+    return () => socket.removeEventListener("message", handleNewMessage);
   }, [userName]);
 
+  // Send message
   const handleSend = async () => {
     if (!messageText.trim()) return;
 
     const data = await FetchUserIDbySession();
     const userID = data.UserID;
-    const now = new Date().toISOString(); // Get current time in ISO format
-    const formattedNow = formatTimestamp(now); // Format for display
+    const now = new Date().toISOString();
+    const formattedNow = formatTimestamp(now);
 
     const payload = {
       type: "new_message",
       from: userID,
       to: userName,
       text: messageText,
-      createdat: formattedNow, // Send formatted time
+      createdat: formattedNow,
     };
 
     socket.send(JSON.stringify(payload));
-
-    // Optimistically add the sent message to the chat history with formatted time
-    setCurrentChatHistory((prevHistory) => [...prevHistory, { ...payload, from: userID, createdat: formattedNow }]);
+    setCurrentChatHistory((prevHistory) => [...prevHistory, { ...payload, from: userID }]);
     setMessageText("");
   };
 
@@ -75,8 +80,10 @@ function ChattingScreen({ userName, onClose, chatHistory: initialChatHistory }) 
     <div className="chatting-screen-overlay">
       <div className="chatting-screen-content">
         <div className="chatting-screen-header">
-          <h2>Chatting with {userName}</h2>
-          <button onClick={onClose} className="close-button">X</button>
+          <button onClick={onClose} className="back-button-chat">←</button>
+          <div className="chat-title">
+            <h2>Chatting with {userName}</h2>
+          </div>
         </div>
 
         <div className="chatting-screen-body">
@@ -87,24 +94,31 @@ function ChattingScreen({ userName, onClose, chatHistory: initialChatHistory }) 
                 className={`chat-message ${msg.from === userName ? 'received' : 'sent'}`}
               >
                 <div className="message-meta">
-                  {/* Display formatted timestamp */}
                   <small>{msg.createdat}</small>
                 </div>
                 <div className="message-text">{msg.text}</div>
               </div>
             ))
           ) : (
-            <p>No chat history found with {userName}.</p>
+            <div className='error-message-chats'>No chat history found with {userName}.</div>
           )}
+          <div ref={messagesEndRef} />
         </div>
 
         <div className="chatting-screen-footer">
-          <input
-            type="text"
+          <textarea
+            rows="1"
             placeholder="Type a message..."
             value={messageText}
             onChange={(e) => setMessageText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault(); // prevent newline
+                handleSend();
+              }
+            }}
           />
+
           <button onClick={handleSend}>Send</button>
         </div>
       </div>

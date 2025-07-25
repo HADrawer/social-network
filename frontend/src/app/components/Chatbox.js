@@ -1,11 +1,17 @@
 "use client";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation"; 
 import { useWebSocket } from "../contexts/WebSocketContext";
 import { FetchUserIDbySession } from "../utils/FetchUserIDbySession";
 import ChatUser from "./ChatUser.js";
 import "./ChatBox.css";
+import { BsChatDotsFill } from "react-icons/bs";
+
 
 export default function Chatbox() {
+  const pathname = usePathname(); 
+  if (pathname.startsWith("/auth")) return null;  // Don't render on login or auth page
+
   const [isOpen, setIsOpen] = useState(false);
   const [users, setUsers] = useState([]);
   const { socket } = useWebSocket();
@@ -66,7 +72,7 @@ export default function Chatbox() {
         onClick={() => setIsOpen(true)}
         aria-label="Open Chat"
       >
-        💬
+          <BsChatDotsFill />
       </button>
     </>
   );
