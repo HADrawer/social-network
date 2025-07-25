@@ -14,7 +14,7 @@ func (p *PostModel) FetchAllPosts(id int)([]models.Post,error){
 	//getting all public posts along with all private posts and friend posts 
 stmt := `
 SELECT 
-    p.id,
+		p.id,
 		p.user_id,
 		p.content,
 		p.image_path,
