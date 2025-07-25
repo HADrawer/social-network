@@ -109,7 +109,7 @@ func GetGroupChatHistory(group string, from string) []Message {
 	defer db.Close()
 	fmt.Println("fromUser is=", from)
 	fmt.Println("The group is=", group)
-	rows, err := db.Query("SELECT group_id, user_id, text, time FROM group_messages WHERE (group_id=?) ORDER BY time ASC", group)
+	rows, err := db.Query("SELECT group_id, user_id, text, time FROM group_messages WHERE (group_id= (?) ) ORDER BY time ASC", group)
 
 	if err != nil {
 		fmt.Printf("Server >> Error getting chat history: %s", err)
@@ -119,7 +119,7 @@ func GetGroupChatHistory(group string, from string) []Message {
 	for rows.Next() {
 		var GroupID, userID string
 		var message string
-		var time string
+		var time sql.NullString
 		err = rows.Scan(&GroupID, &userID, &message, &time)
 		if err != nil {
 			fmt.Printf("Server >> Error reading chat history: %s", err)
@@ -130,12 +130,21 @@ func GetGroupChatHistory(group string, from string) []Message {
 			userID = GetUsernameFromId(db, userID)
 		}
 
+		var timeStr string
+		if time.Valid {
+			timeStr = time.String
+		} else {
+			timeStr = "Unknown time" 
+		}
+
+
 		msg := Message{
 			From:      userID,
 			Text:      message,
-			CreatedAt: time,
+			CreatedAt: timeStr,
 		}
 		messages = append(messages, msg)
+
 	}
 
 	// stmt, err := db.Prepare(`
@@ -158,7 +167,7 @@ func GetGroupChatHistory(group string, from string) []Message {
 func GetUsernameFromId(db *sql.DB, id string) string {
 	// Prepare the SQL query to retrieve the user ID based on the username
 
-	query := "SELECT nickname FROM Users WHERE id = ?"
+	query := "SELECT CONCAT(first_name, ' ', last_name) AS full_name FROM Users WHERE id = ?"
 
 	// Execute the query and retrieve the user ID
 	var username string
@@ -173,7 +182,7 @@ func GetNickname(id string) string {
 	// Prepare the SQL query to retrieve the user ID based on the username
 	db := OpenDatabase()
 	defer db.Close()
-	query := "SELECT nickname FROM Users WHERE id = ?"
+	query := "SELECT CONCAT(first_name, ' ', last_name) AS full_name FROM Users WHERE id = ?"
 
 	// Execute the query and retrieve the user ID
 	var username string

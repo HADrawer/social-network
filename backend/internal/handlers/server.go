@@ -335,10 +335,11 @@ func handleWebSocketMessage(app *CoreModels.App, conn *websocket.Conn, message M
 		fmt.Println("Get group chat history request received", message)
 		handleGetGroupChatHistoryMessage(conn, message)
 	case "group_message":
-		fmt.Println("Group message received: ", message)
+		fmt.Printf("Group message received: %+v\n", message)
 		handleGroupMessage(conn, message)
 		notifyGroupNewMessage(conn, message)
 	case "get_users":
+		fmt.Println(message.From)
 		handleGetFriends(conn, message.From)
 		// handleGetUsersMessage(conn)
 		// onlineusers(app, conn)
@@ -435,6 +436,7 @@ func handleGroupMessage(conn *websocket.Conn, m MyMessage) {
 	fmt.Println(From)
 	fmt.Println("New message  ", m.Text)
 	AddMessageToGroupHistory(From, To, m.Text)
+
 }
 
 func notifyNewMessage(m MyMessage) {

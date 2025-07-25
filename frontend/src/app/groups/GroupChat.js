@@ -39,17 +39,60 @@ export default function GroupChat({ group, onBack }) {
 
     const payload = {
       type: "group_message",
-      from: userID,
-      to: group.id,
+      from: userID.toString(),
+      to: group.id.toString(),
       text: message,
     };
     socket.send(JSON.stringify(payload));
   };
 
+  const getGroupMessage = async()=>{
+     const data = await FetchUserIDbySession();
+     const userID = data.UserID;
+
+     const payload = {
+       type: "get_group_chat_history",
+       from: userID,
+       to: group.id,
+     };
+     socket.send(JSON.stringify(payload));
+  }
+
+    useEffect(() => {
+      if (!socket) return;
+
+      const handleMessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          console.log("Received message:", data);
+
+          if (data.type === "oldgroupmessages") {
+            setMessages(data.chathistory);
+            console.table(data.chathistory); // This logs the correct data
+          }
+          if(data.type === "GroupMessage"){
+              const tempMsg = {
+                from: data.from,
+                text: data.text,
+                createdat: new Date().toISOString(),
+              };
+              setMessages((prev) => [...prev, newMsg]);
+          }
+        } catch (err) {
+          console.error("Failed to parse message", err);
+        }
+      };
+
+      socket.onmessage = handleMessage;
+
+      // Clean up on unmount or when socket changes
+      return () => {
+        socket.onmessage = null;
+      };
+    }, [socket]);
+    
   useEffect(() => {
-    socket.onmessage = (event) => {
-      console.log("WebSocket message received:", event.data);
-    };
+    getGroupMessage();
   }, []);
 
   useEffect(() => {
@@ -165,15 +208,7 @@ export default function GroupChat({ group, onBack }) {
   };
 
   const fetchMessages = async () => {
-    setLoading(true);
-    try {
-      const savedMessages = loadMessagesFromStorage();
-      setMessages(savedMessages);
-    } catch (error) {
-      console.error("Failed to fetch messages:", error);
-    } finally {
-      setLoading(false);
-    }
+
   };
 
   useEffect(() => {
@@ -183,37 +218,36 @@ export default function GroupChat({ group, onBack }) {
   const handleSendMessage = (e) => {
     e.preventDefault();
     if (!newMessage.trim()) return;
+    //alert(newMessage);
     sendText(group, newMessage);
 
     const tempMessage = {
-      id: Date.now(),
-      user_name: "You",
-      content: newMessage,
-      created_at: new Date().toISOString(),
+      id: -99,
+      from: "You",
+      text: newMessage,
+      created_at: new Date(),
       group_id: group.id,
     };
     const updatedMessages = [...messages, tempMessage];
     setMessages(updatedMessages);
-    saveMessagesToStorage(updatedMessages);
+    //saveMessagesToStorage(updatedMessages);
     setNewMessage("");
   };
 
   if (showEventPage) return <GroupEvent group={group} onBack={() => setShowEventPage(false)} />;
   if (showPostPage) return <GroupPost group={group} onBack={() => setShowPostPage(false)} />;
 
-  const groupedMessages = messages.reduce((acc, message) => {
-    const label = formatMessageDate(message.created_at);
-    if (!acc[label]) acc[label] = [];
-    acc[label].push(message);
-    return acc;
-  }, {});
-
   return (
     <div className="group-chat-container">
       {showUserPopup && (
         <div className="modal">
           <div className="modal-content">
-            <button className="modal-close" onClick={() => setShowUserPopup(false)}>X</button>
+            <button
+              className="modal-close"
+              onClick={() => setShowUserPopup(false)}
+            >
+              X
+            </button>
             <h3>Select users to share with</h3>
             <MultiSelect
               value={selectedUsers}
@@ -241,17 +275,31 @@ export default function GroupChat({ group, onBack }) {
 
       <div className="chat-header">
         <div className="chat-header-left">
-          <button className="back-button" onClick={onBack}>← Back</button>
+          <button className="back-button" onClick={onBack}>
+            ← Back
+          </button>
           <div className="group-info">
             <h2>{group.title}</h2>
             <p>{group.description}</p>
           </div>
         </div>
         <div className="chat-header-buttons">
-          <button className="create-btn"><FaComments style={{ marginRight: "8px" }} />Chat</button>
-          <button className="create-btn" onClick={() => setShowPostPage(true)}><FaPen style={{ marginRight: "8px" }} />Post</button>
-          <button className="create-btn" onClick={() => setShowEventPage(true)}><FaCalendarAlt style={{ marginRight: "8px" }} />Event</button>
-          <button className="create-btn" onClick={() => setShowUserPopup(true)}><FaUserPlus style={{ marginRight: "8px" }} />Invite</button>
+          <button className="create-btn">
+            <FaComments style={{ marginRight: "8px" }} />
+            Chat
+          </button>
+          <button className="create-btn" onClick={() => setShowPostPage(true)}>
+            <FaPen style={{ marginRight: "8px" }} />
+            Post
+          </button>
+          <button className="create-btn" onClick={() => setShowEventPage(true)}>
+            <FaCalendarAlt style={{ marginRight: "8px" }} />
+            Event
+          </button>
+          <button className="create-btn" onClick={() => setShowUserPopup(true)}>
+            <FaUserPlus style={{ marginRight: "8px" }} />
+            Invite
+          </button>
         </div>
       </div>
 
@@ -260,33 +308,55 @@ export default function GroupChat({ group, onBack }) {
           <div className="loading-message">Loading messages...</div>
         ) : messages.length > 0 ? (
           <>
-            {Object.entries(groupedMessages).map(([label, msgs]) => (
-              <div key={label} className="message-group">
+            {Object.entries(
+              messages.reduce((acc, msg) => {
+                const label = formatMessageDate(msg.createdat);
+                if (!acc[label]) acc[label] = [];
+                acc[label].push(msg);
+                return acc;
+              }, {})
+            ).map(([label, msgs], index) => (
+              <div key={index} className="message-group">
                 <div className="message-date-wrapper">
                   <div className="message-date-label">{label}</div>
                 </div>
-                {msgs.map((message) => (
-                  <div key={message.id} className={`message ${message.user_name === "You" ? "you" : "other"}`}>
+                {msgs.map((message, idx) => (
+                  <div
+                    key={idx}
+                    className={`message ${
+                      message.from === "You" ? "you" : "other"
+                    }`}
+                  >
                     <div className="message-header">
-                      <span className="message-author">{message.user_name}</span>
+                      <span className="message-author">{message.from}</span>
                     </div>
-                    <div className="message-content">{message.content}</div>
-                    <div className="message-time">
-                      {new Date(message.created_at).toLocaleDateString("en-US")},{" "}
-                      {new Date(message.created_at).toLocaleTimeString("en-US", {
-                        hour: "numeric",
-                        minute: "2-digit",
-                        hour12: true,
-                      }).toLowerCase()}
-                    </div>
+                    <div className="message-content">{message.text}</div>
+                    {message.createdat && (
+                      <div className="message-time">
+                        {new Date(message.createdat).toLocaleDateString(
+                          "en-US"
+                        )}
+                        ,{" "}
+                        {new Date(message.createdat)
+                          .toLocaleTimeString("en-US", {
+                            hour: "numeric",
+                            minute: "2-digit",
+                            hour12: true,
+                          })
+                          .toLowerCase()}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
             ))}
+
             <div ref={messagesEndRef} />
           </>
         ) : (
-          <div className="no-messages">No messages yet. Start the conversation!</div>
+          <div className="no-messages">
+            No messages yet. Start the conversation!
+          </div>
         )}
       </div>
 

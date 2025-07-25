@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useWebSocket } from "../contexts/WebSocketContext";
+import { FetchUserIDbySession } from "../utils/FetchUserIDbySession";
 import ChatUser from "./ChatUser.js";
 import "./ChatBox.css";
 
@@ -33,9 +34,14 @@ export default function Chatbox() {
     };
   }, [socket]);
 
+    const handleGetUserList = async()=>{
+      const data = await FetchUserIDbySession();
+      socket.send(JSON.stringify({ type: "get_users", from: data.UserID }));
+    }
+
   useEffect(() => {
     if (isOpen && socket) {
-      socket.send(JSON.stringify({ type: "get_users" }));
+        handleGetUserList();
     }
   }, [isOpen, socket]);
 
