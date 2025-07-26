@@ -46,51 +46,51 @@ export default function GroupChat({ group, onBack }) {
     socket.send(JSON.stringify(payload));
   };
 
-  const getGroupMessage = async()=>{
-     const data = await FetchUserIDbySession();
-     const userID = data.UserID;
+  const getGroupMessage = async () => {
+    const data = await FetchUserIDbySession();
+    const userID = data.UserID;
 
-     const payload = {
-       type: "get_group_chat_history",
-       from: userID,
-       to: group.id,
-     };
-     socket.send(JSON.stringify(payload));
+    const payload = {
+      type: "get_group_chat_history",
+      from: userID,
+      to: group.id,
+    };
+    socket.send(JSON.stringify(payload));
   }
 
-    useEffect(() => {
-      if (!socket) return;
+  useEffect(() => {
+    if (!socket) return;
 
-      const handleMessage = (event) => {
-        try {
-          const data = JSON.parse(event.data);
-          console.log("Received message:", data);
+    const handleMessage = (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        console.log("Received message:", data);
 
-          if (data.type === "oldgroupmessages") {
-            setMessages(data.chathistory);
-            console.table(data.chathistory); // This logs the correct data
-          }
-          if(data.type === "GroupMessage"){
-              const tempMsg = {
-                from: data.from,
-                text: data.text,
-                createdat: new Date().toISOString(),
-              };
-              setMessages((prev) => [...prev, newMsg]);
-          }
-        } catch (err) {
-          console.error("Failed to parse message", err);
+        if (data.type === "oldgroupmessages") {
+          setMessages(data.chathistory);
+          console.table(data.chathistory); // This logs the correct data
         }
-      };
+        if (data.type === "GroupMessage") {
+          const tempMsg = {
+            from: data.from,
+            text: data.text,
+            createdat: new Date().toISOString(),
+          };
+          setMessages((prev) => [...prev, tempMsg]);
+        }
+      } catch (err) {
+        console.error("Failed to parse message", err);
+      }
+    };
 
-      socket.onmessage = handleMessage;
+    socket.onmessage = handleMessage;
 
-      // Clean up on unmount or when socket changes
-      return () => {
-        socket.onmessage = null;
-      };
-    }, [socket]);
-    
+    // Clean up on unmount or when socket changes
+    return () => {
+      socket.onmessage = null;
+    };
+  }, [socket]);
+
   useEffect(() => {
     getGroupMessage();
   }, []);
@@ -308,48 +308,28 @@ export default function GroupChat({ group, onBack }) {
           <div className="loading-message">Loading messages...</div>
         ) : messages.length > 0 ? (
           <>
-            {Object.entries(
-              messages.reduce((acc, msg) => {
-                const label = formatMessageDate(msg.createdat);
-                if (!acc[label]) acc[label] = [];
-                acc[label].push(msg);
-                return acc;
-              }, {})
-            ).map(([label, msgs], index) => (
-              <div key={index} className="message-group">
-                <div className="message-date-wrapper">
-                  <div className="message-date-label">{label}</div>
+            {messages.map((message, idx) => (
+              <div
+                key={idx}
+                className={`message ${message.from === "You" ? "you" : "message-other-group"}`}
+              >
+
+                <div className="message-header">
+                  <span className="message-author">{message.from}</span>
                 </div>
-                {msgs.map((message, idx) => (
-                  <div
-                    key={idx}
-                    className={`message ${
-                      message.from === "You" ? "you" : "other"
-                    }`}
-                  >
-                    <div className="message-header">
-                      <span className="message-author">{message.from}</span>
-                    </div>
-                    <div className="message-content">{message.text}</div>
-                    {message.createdat && (
-                      <div className="message-time">
-                        {new Date(message.createdat).toLocaleDateString(
-                          "en-US"
-                        )}
-                        ,{" "}
-                        {new Date(message.createdat)
-                          .toLocaleTimeString("en-US", {
-                            hour: "numeric",
-                            minute: "2-digit",
-                            hour12: true,
-                          })
-                          .toLowerCase()}
-                      </div>
-                    )}
+                <div className="message-content">{message.text}</div>
+                {message.createdat && (
+                  <div className="message-time">
+                    {new Date(message.createdat).toLocaleTimeString("en-US", {
+                      hour: "numeric",
+                      minute: "2-digit",
+                      hour12: true,
+                    }).toLowerCase()}
                   </div>
-                ))}
+                )}
               </div>
             ))}
+
 
             <div ref={messagesEndRef} />
           </>
@@ -376,26 +356,3 @@ export default function GroupChat({ group, onBack }) {
   );
 }
 
-function formatMessageDate(dateStr) {
-  const msgDate = new Date(dateStr);
-  const today = new Date();
-  const yesterday = new Date();
-  yesterday.setDate(today.getDate() - 1);
-
-  const isSameDay = (d1, d2) =>
-    d1.getDate() === d2.getDate() &&
-    d1.getMonth() === d2.getMonth() &&
-    d1.getFullYear() === d2.getFullYear();
-
-  if (isSameDay(msgDate, today)) return "Today";
-  if (isSameDay(msgDate, yesterday)) return "Yesterday";
-
-  const oneWeekAgo = new Date();
-  oneWeekAgo.setDate(today.getDate() - 7);
-
-  if (msgDate > oneWeekAgo) {
-    return msgDate.toLocaleDateString("en-US", { weekday: "long" });
-  }
-
-  return msgDate.toLocaleDateString("en-US");
-}

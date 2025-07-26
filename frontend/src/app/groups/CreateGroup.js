@@ -22,6 +22,7 @@ export default function CreateGroupButton({ onGroupCreated }) {
   const charCount = desc.length;
   const nearCharLimit = charCount > 60 && charCount < maxChars;
   const overCharLimit = charCount >= maxChars;
+  
 
   const { socket } = useWebSocket();
 
@@ -50,56 +51,49 @@ export default function CreateGroupButton({ onGroupCreated }) {
     }
   }, [showModal]);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    const formData = {
-      title,
-      description: desc,
-      invited_users: selectedUsers,
+  // Validate required fields
+  if (!title.trim() || !desc.trim() || selectedUsers.length === 0) {
+    alert(" Please fill in all fields before creating the group.");
+    return;
+  }
+
+  const formData = {
+    title,
+    description: desc,
+    invited_users: selectedUsers,
+  };
+
+  try {
+    const data = await FetchUserIDbySession();
+    const userID = data.UserID;
+
+    const request = {
+      type: "sendCreateGroup",
+      title: formData.title,
+      description: formData.description,
+      invited_users: formData.invited_users,
+      creator: userID,
     };
 
-    try {
-      /*
-      const res = await fetch("http://localhost:8080/api/CreateGroup", {
-        method: "POST",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
-      });
-      */
-      
-              const data = await FetchUserIDbySession();
-              const userID = data.UserID;
-              console.log("WebSocket connected! User ID:", userID);
-              const request = {
-                type: "sendCreateGroup",
-                title: formData.title,
-                description: formData.description,
-                invited_users: formData.invited_users,
-                creator: userID,
-              };
-              console.table(request);
-              socket.send(JSON.stringify(request));
+    socket.send(JSON.stringify(request));
 
+    setShowModal(false);
+    setTitle("");
+    setDesc("");
+    setSelectedUsers([]);
 
-      //alert(`Group "${title}" created!`);
-      setShowModal(false);
-      setTitle("");
-      setDesc("");
-      setSelectedUsers([]);
-
-      // Notify parent component that a group was created
-      if (onGroupCreated) {
-        onGroupCreated();
-      }
-    } catch (err) {
-      console.error("Error creating group:", err);
-      alert("Group creation failed.");
+    if (onGroupCreated) {
+      onGroupCreated();
     }
-  };
+  } catch (err) {
+    console.error("Error creating group:", err);
+    alert("Group creation failed.");
+  }
+};
+
 
   return (
     <>
@@ -118,7 +112,6 @@ export default function CreateGroupButton({ onGroupCreated }) {
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  required
                 />
               </label>
               <label>
@@ -133,7 +126,6 @@ export default function CreateGroupButton({ onGroupCreated }) {
                       setDesc(input);
                     }
                   }}
-                  required
                 />
                 <div
                   className={`char-counter ${overCharLimit ? "limit-exceeded" : nearCharLimit ? "near-limit" : ""

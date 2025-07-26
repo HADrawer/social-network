@@ -69,22 +69,22 @@ func (g *GroupModel) CreateGroup(group *models.Group) (int, error) {
 func (g *GroupModel) GetAllGroups(id int) ([]map[string]interface{}, error) {
 	stmt := `
 	SELECT 
-    g.id,
-    g.title,
-    g.description,
-    CASE
-        WHEN (gm.user_id IS NOT NULL AND gm.user_id = ?) OR g.creator_id = ? THEN true
-        ELSE false
-    END AS is_member,
-    g.creator_id,
-    g.created_at,
-    gm.request_status_id
-FROM groups g
-LEFT JOIN group_members gm 
-    ON gm.group_id = g.id AND gm.user_id = ?
-ORDER BY g.created_at DESC
-
-
+		g.id,
+		g.title,
+		g.description,
+		CASE
+			WHEN (gm.user_id IS NOT NULL AND gm.user_id = ?) OR g.creator_id = ? THEN true
+			ELSE false
+		END AS is_member,
+		g.creator_id,
+		u.first_name || ' ' || u.last_name AS creator_name,
+		g.created_at,
+		gm.request_status_id,
+		(SELECT COUNT(*) FROM group_members WHERE group_id = g.id) AS members_count -- ✅ New
+	FROM groups g
+	LEFT JOIN group_members gm ON gm.group_id = g.id AND gm.user_id = ?
+	JOIN users u ON g.creator_id = u.id
+	ORDER BY g.created_at DESC
 	`
 
 	rows, err := g.DB.Query(stmt, id, id, id)
@@ -95,19 +95,18 @@ ORDER BY g.created_at DESC
 
 	var groups []map[string]interface{}
 	for rows.Next() {
-		var id, title, description, creatorID, createdAt string
+		var id, title, description, creatorID, createdAt, creatorName string
 		var request_status_id sql.NullString
 		var isMember bool
-		err := rows.Scan(&id, &title, &description, &isMember, &creatorID, &createdAt, &request_status_id)
+		var membersCount int
+		err := rows.Scan(&id, &title, &description, &isMember, &creatorID, &creatorName, &createdAt, &request_status_id, &membersCount)
 		if err != nil {
 			return nil, err
 		}
 
-		var statusID string
+		statusID := ""
 		if request_status_id.Valid {
 			statusID = request_status_id.String
-		} else {
-			statusID = "" // or "0" or whatever default
 		}
 
 		group := map[string]interface{}{
@@ -115,7 +114,9 @@ ORDER BY g.created_at DESC
 			"title":             title,
 			"description":       description,
 			"creator_id":        creatorID,
+			"creator_name":      creatorName,
 			"created_at":        createdAt,
+			"members_count":     membersCount, // ✅ Add this
 			"isMember":          isMember,
 			"request_status_id": statusID,
 		}
@@ -124,6 +125,7 @@ ORDER BY g.created_at DESC
 
 	return groups, nil
 }
+
 
 func (g *GroupModel) CreateGroupMessage(groupID, senderID, content string) error {
 	tx, err := g.DB.Begin()

@@ -268,7 +268,7 @@ export default function GroupPost({ group, onBack }) {
         ) : (
           posts.map((post) => (
 
-            <div key={post.id} className="post">
+            <div key={post.id} className="post-group">
               <p style={{ fontWeight: "bold", color: "#2196f3" }}>
                 {getDisplayName(post.user_id)}
               </p>              <p className="group-post-content">{post.content}</p>
