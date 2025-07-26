@@ -7,7 +7,7 @@ import { Lost404 } from "../Errors/page";
 import { Internal505 } from "../Errors/page";
 import { fileChangeHandler } from "../utils/fileChangeHandler";
 import CheckSession from "../utils/CheckSession";
-import "../styles/ViewPost.css";
+import "./ViewPost.css";
 export default function ViewPostContent() {
   const [post, setPost] = useState(null);
   const fileInputRef = useRef();
@@ -19,6 +19,8 @@ export default function ViewPostContent() {
   const searchParams = useSearchParams();
   const [comment, setComment] = useState("");
   const [ErrorType, setErrorType] = useState(null);
+  const [showForm, setShowForm] = useState(false);
+
 
   const [formData, setFormData] = useState({
     image_file: "",
@@ -31,7 +33,7 @@ export default function ViewPostContent() {
 
 
   const HandleCommentSubmit = async (e) => {
-    
+
     e.preventDefault();
 
     const data = {
@@ -90,7 +92,7 @@ export default function ViewPostContent() {
     };
     fetchSessionId();
   }, []);
-      
+
 
   useEffect(() => {
     const fetchData = async () => {
@@ -121,7 +123,7 @@ export default function ViewPostContent() {
     ) {
       setError(true);
       seterrorMessage(
-        "You need to enter either a Comment text or an image to create a comment."
+        <div className="error-message-viewPost"> "You need to enter either a Comment text or an image to create a comment." </div>
       );
     } else {
       setError(false);
@@ -144,103 +146,133 @@ export default function ViewPostContent() {
   return (
     <>
       <div className="viewpost-container">
-  <h2>Post Details</h2>
+        <h2>Post Details</h2>
 
-  {post?.image_file && (
-    <img
-      className="viewpost-image"
-      src={`http://localhost:8080/Image/Posts/${post.image_file}`}
-      onError={(e) => {
-        e.target.onerror = null;
-        e.target.src = "http://localhost:8080/Image/Posts/images_notfound.png";
-      }}
-      alt="Post image"
-    />
-  )}
+        {post?.image_file && (
+          <img
+            className="viewpost-image"
+            src={`http://localhost:8080/Image/Posts/${post.image_file}`}
+            onError={(e) => {
+              e.target.onerror = null;
+              e.target.src = "http://localhost:8080/Image/Posts/images_notfound.png";
+            }}
+            alt="Post image"
+          />
+        )}
 
-  <div className="post-details">
-    <p>ID: {post?.ID}</p>
-    <p>User ID: {post?.user_id}</p>
-    <p>Content: {post?.content}</p>
-    <p>Created At: {post?.CreatedAt}</p>
-    <p>Privacy Type ID: {post?.privacy_type_id}</p>
-  </div>
-
-  <form className="comment-form" onSubmit={HandleCommentSubmit}>
-    {error && <div style={{ color: 'red', marginBottom: '10px' }}>{errorMessage}</div>}
-
-    <textarea
-      onChange={(e) => setComment(e.target.value)}
-      maxLength={1500}
-      value={comment}
-      placeholder="Write your comment here..."
-    />
-
-    <label>Attach an image (optional):</label>
-    <div ref={ImageDiv} className="image"></div>
-
-    <input
-      type="file"
-      accept="image/*"
-      ref={fileInputRef}
-      onChange={fileChangeHandler(
-        setError,
-        seterrorMessage,
-        setFormData,
-        ImageDiv,
-        fileInputRef
-      )}
-    />
-
-    <button type="submit" disabled={error}>
-      Post
-    </button>
-  </form>
-
-  <div className="comments-section">
-    <h3>Comments:</h3>
-    {post?.Comments && post?.Comments.length > 0 ? (
-      post.Comments.map((commentObj, index) => (
-        <div key={index} className="comment-card">
-          <div className="comment-avatar">
-            <img
-              src={`http://localhost:8080/Image/Users/${
-                commentObj.userImage?.String || "profile_notfound.png"
-              }`}
-              onError={(e) => {
-                e.target.onerror = null;
-                e.target.src = "http://localhost:8080/Image/Users/profile_notfound.png";
-              }}
-              alt="User avatar"
-            />
-          </div>
-          <div className="comment-content">
-            <p className="comment-username">
-              {commentObj.Username || `User #${commentObj.user_id}`}
-            </p>
-            <p>{commentObj.content}</p>
-            {commentObj.image_file && (
-              <img
-                src={`http://localhost:8080/Image/Posts/${commentObj.image_file}`}
-                alt={`Comment image ${index}`}
-              />
-            )}
-            <p className="comment-meta">
-              Full Name: {commentObj.UserFname} <br />
-              {commentObj.UserNickname !== ""
-                ? "Username: " + commentObj.UserNickname
-                : ""}{" "}
-              <br />
-              Date: {commentObj.createdAt || commentObj.CreatedAt}
-            </p>
-          </div>
+        <div className="comment-meta">
+          <div className="post-details-head">Post Details :</div>
+          <div>ID: {post?.ID}</div>
+          <div>User ID: {post?.user_id}</div>
+          <div>Content: {post?.content}</div>
+          <div>Created At: {post?.CreatedAt}</div>
+          <div>Privacy Type ID: {post?.privacy_type_id}</div>
         </div>
-      ))
-    ) : (
-      <p>No comments yet</p>
-    )}
-  </div>
-</div>
+
+        <button
+          className="comment-toggle-btn"
+          onClick={() => setShowForm((prev) => !prev)}
+          style={{
+            marginTop: "20px",
+            backgroundColor: "#0077b6",
+            color: "#fff",
+            padding: "10px 20px",
+            border: "none",
+            borderRadius: "20px",
+            fontWeight: "600",
+            cursor: "pointer",
+          }}
+        >
+          Add Comment
+        </button>
+
+        {showForm && (
+          <form className="comment-form" onSubmit={HandleCommentSubmit}>
+            {error && (
+              <div style={{ color: "red", marginBottom: "10px" }}>
+                {errorMessage}
+              </div>
+            )}
+
+            <textarea
+              onChange={(e) => setComment(e.target.value)}
+              maxLength={1500}
+              value={comment}
+              placeholder="Write your comment here..."
+            />
+
+            <label>Attach an image (optional):</label>
+            <div ref={ImageDiv} className="image" />
+
+            <input
+              type="file"
+              accept="image/*"
+              ref={fileInputRef}
+              onChange={fileChangeHandler(
+                setError,
+                seterrorMessage,
+                setFormData,
+                ImageDiv,
+                fileInputRef
+              )}
+            />
+
+            <button type="submit" disabled={error}>
+              Post
+            </button>
+          </form>
+        )}
+
+
+        <div className="comments-section">
+          <h3>Comments:</h3>
+          {post?.Comments && post?.Comments.length > 0 ? (
+            post.Comments.map((commentObj, index) => (
+              <div key={index} className="comment-card">
+                <div className="comment-avatar">
+                  <img
+                    src={`http://localhost:8080/Image/Users/${commentObj.userImage?.String || "profile_notfound.png"
+                      }`}
+                    onError={(e) => {
+                      e.target.onerror = null;
+                      e.target.src = "http://localhost:8080/Image/Users/profile_notfound.png";
+                    }}
+                    alt="User avatar"
+                  />
+                </div>
+                <div className="comment-content">
+                  <p className="comment-username">
+                    {commentObj.Username || `User #${commentObj.user_id}`}
+                  </p>
+
+
+                  <p>{commentObj.content}</p>
+
+                  <hr style={{ border: "0", height: "1px", backgroundColor: "#e0e0e042", margin: "10px 0" }} />
+
+                  {commentObj.image_file && (
+                    <img
+                      src={`http://localhost:8080/Image/Posts/${commentObj.image_file}`}
+                      alt={`Comment image ${index}`}
+                    />
+                  )}
+
+                  <p className="comment-meta">
+                    Full Name: {commentObj.UserFname} <br />
+                    {commentObj.UserNickname !== ""
+                      ? "Username: " + commentObj.UserNickname
+                      : ""}{" "}
+                    <br />
+                    Date: {commentObj.createdAt || commentObj.CreatedAt}
+                  </p>
+                </div>
+              </div>
+            ))
+          ) : (
+            <p>No comments yet</p>
+          )}
+        </div>
+      </div>
     </>
   );
 }
