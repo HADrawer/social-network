@@ -207,8 +207,9 @@ export default function ProfilePage(){
                    </span>
                  </h2>
                  <p>{user.User.about_me}</p>
-                 Account Privacy:{" "}
+                <div className="AccountPrivecy">Account Privacy:{" "} 
                  {user.User.is_public == "0" ? "Private" : "Public"}
+                 </div>
                </div>
              </div>
 

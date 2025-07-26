@@ -146,7 +146,7 @@ export default function ProfilePage(){
       <div className="container">
       <h2>Edit Profile</h2>
 
-      <label className="label">First Name</label>
+      <label className="label-profile">First Name</label>
       <input
         className="input"
         type="text"
@@ -159,7 +159,7 @@ export default function ProfilePage(){
         <p className="error">{errors.first_name}</p>
       )}
 
-      <label className="label">Last Name</label>
+      <label className="label-profile">Last Name</label>
       <input
         className="input"
         type="text"
@@ -172,7 +172,7 @@ export default function ProfilePage(){
         <p className="error">{errors.last_name}</p>
       )}
 
-      <label className="label">Nickname</label>
+      <label className="label-profile">Nickname</label>
       <input
         className="input"
         type="text"
@@ -184,7 +184,7 @@ export default function ProfilePage(){
         <p className="error">{errors.nickname}</p>
       )}
 
-      <label className="label">About Me</label>
+      <label className="label-profile">About Me</label>
       <textarea
         className="textarea"
         name="about_me"
@@ -192,7 +192,7 @@ export default function ProfilePage(){
         onChange={handleChange}
       />
 
-      <label className="label">Account Privacy</label>
+      <label className="label-profile">Account Privacy</label>
       <select
         className="input"
         name="is_private"
