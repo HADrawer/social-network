@@ -1,11 +1,11 @@
 "use client";
 import {useSearchParams, useRouter } from "next/navigation";
-import { useState,useEffect } from "react";
+import { useState,useEffect, Suspense } from "react";
 import { FetchUserByID } from "../../utils/FetchUserByID";
 import { FetchUserIDbySession } from "../../utils/FetchUserIDbySession";
 import "../../styles/EditProfile.css";
 
-export default function ProfilePage(){
+function EditProfileContent(){
         const [currentUserID ,setCurrentUser] = useState([])
         const router = useRouter();
         const searchParams = useSearchParams();
@@ -222,4 +222,12 @@ export default function ProfilePage(){
     </div>
     );
     
+}
+
+export default function ProfilePage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <EditProfileContent />
+    </Suspense>
+  );
 }

@@ -123,7 +123,7 @@ export default function ViewPostContent() {
     ) {
       setError(true);
       seterrorMessage(
-        <div className="error-message-viewPost"> "You need to enter either a Comment text or an image to create a comment." </div>
+        <div className="error-message-viewPost"> &quot;You need to enter either a Comment text or an image to create a comment.&quot; </div>
       );
     } else {
       setError(false);
@@ -162,8 +162,8 @@ export default function ViewPostContent() {
 
         <div className="comment-meta">
           <div className="post-details-head">Post Details :</div>
-          <div>ID: {post?.ID}</div>
-          <div>User ID: {post?.user_id}</div>
+
+
           <div>Content: {post?.content}</div>
           <div>Created At: {post?.CreatedAt}</div>
           <div>Privacy Type ID: {post?.privacy_type_id}</div>
@@ -242,7 +242,9 @@ export default function ViewPostContent() {
                 </div>
                 <div className="comment-content">
                   <p className="comment-username">
-                    {commentObj.Username || `User #${commentObj.user_id}`}
+                    {commentObj.UserNickname?.trim() !== "" 
+                    ? commentObj.UserNickname
+                    : commentObj.UserFname}
                   </p>
 
 
@@ -258,10 +260,10 @@ export default function ViewPostContent() {
                   )}
 
                   <p className="comment-meta">
-                    Full Name: {commentObj.UserFname} <br />
-                    {commentObj.UserNickname !== ""
+                    {/* Full Name: {commentObj.UserFname} <br /> */}
+                    {/* {commentObj.UserNickname !== ""
                       ? "Username: " + commentObj.UserNickname
-                      : ""}{" "}
+                      : ""}{" "} */}
                     <br />
                     Date: {commentObj.createdAt || commentObj.CreatedAt}
                   </p>

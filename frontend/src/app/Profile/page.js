@@ -1,6 +1,6 @@
 "use client";
 import {useSearchParams, useRouter } from "next/navigation";
-import { useState,useEffect } from "react";
+import { useState,useEffect, Suspense } from "react";
 import { FetchUserByID } from "../utils/FetchUserByID";
 import { FetchPostsByUserID } from "../utils/FetchPostsByUserID";
 import { FetchUserIDbySession } from "../utils/FetchUserIDbySession";
@@ -9,7 +9,7 @@ import Link from "next/link";
 import "../styles/Profile.css";
 import { useWebSocket } from "../contexts/WebSocketContext";
 
-export default function ProfilePage(){
+function ProfilePageContent(){
 
   const [user, setUser] = useState(null);
   const [posts, setPosts] = useState([]);
@@ -307,6 +307,14 @@ export default function ProfilePage(){
            <p>User Not Found</p>
          )}
        </div>
-     );
+       );
+}
+
+export default function ProfilePage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <ProfilePageContent />
+    </Suspense>
+  );
 }
 

@@ -128,7 +128,7 @@ window.dispatchEvent(new Event("session-changed"));
     <section className="forms-section">
      <div className="welcome-banner">
   <h1 className="welcome-title">Welcome</h1>
-  <p className="welcome-subtitle">Let's get you started with your account!</p>
+  <p className="welcome-subtitle">Let&apos;s get you started with your account!</p>
 
 
       <div className="forms">

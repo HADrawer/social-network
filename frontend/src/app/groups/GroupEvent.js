@@ -322,7 +322,7 @@ export default function GroupEvent({ group, onBack }) {
             />
 
             <p className="error-message-group">
-              <strong>Options:</strong> "Going" and "Not Going" will be
+              <strong>Options:</strong> &quot;Going&quot; and &quot;Not Going&quot; will be
               automatically added.
             </p>
 

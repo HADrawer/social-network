@@ -49,16 +49,15 @@ label {
 }
 
 .modal-box {
-  background: #fff;
-  background-image: url(../content.jpg);
+  background: #023e8a;
   background-size: cover;
   background-repeat: no-repeat;
   padding: 24px;
   border-radius: 12px;
   width: 100%;
   max-width: 500px;
-  max-height: 90vh;        /* ✅ limits height */
-  overflow-y: auto;        /* ✅ internal scroll if needed */
+  max-height: 90vh;        /* limits height */
+  overflow-y: auto;        /* internal scroll if needed */
   position: relative;
   display: flex;
   flex-direction: column;
@@ -166,7 +165,7 @@ form button[type="submit"]:hover {
 
 
 
-/***************************************** GroupPage.css ***********************************************/
+/* GroupPage.css */
 
 .group-page-container {
 
@@ -305,7 +304,7 @@ h3 {
 }
 
 
-/* **************************************chat ******************************************* */
+/* chat */
 
 .chat-header {
   display: flex;
@@ -324,7 +323,6 @@ h3 {
   /* flex-shrink: 1; allows the left side to size naturally */
 }
 
-/*  */
 
 
 .back-button {
@@ -508,7 +506,7 @@ h3 {
   flex-wrap: wrap;
   justify-content: center;
   gap: 0;
-  /* ❌ Remove spacing between buttons */
+  /* Remove spacing between buttons */
 }
 
 
@@ -542,7 +540,7 @@ h3 {
 
 
 
-/***************************************************** events *******************************************/
+/* events */
 .events{
     background: linear-gradient(135deg, rgb(154, 225, 237), #393a94) !important;
   margin: 1em;
@@ -686,7 +684,7 @@ h3 {
 
 
 
-/****************************************************invite********************************************/
+/* invite */
 
 
 .modal {
@@ -708,8 +706,7 @@ h3 {
 }
 
 .modal-content {
-  background: #fff;
-  background-image: url(../content.jpg);
+  background: #023e8a;
   padding: 24px;
   border-radius: 12px;
   width: 100%;
@@ -1184,7 +1181,7 @@ h3 {
 
 
 
-/* ****************************image Icons***********************************************8 */
+/* image Icons */
 
 /* for creat post window */
 /* Hide the real file input */

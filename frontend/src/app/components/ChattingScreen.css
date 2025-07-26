@@ -16,10 +16,10 @@
 .chatting-screen-content {
   display: flex;
   flex-direction: column;
-  height: 100%; /* Fill full height */
-background-image: url(../content.jpg);
-animation: fadeInScale 0.3s ease;
- animation: zoomInOut 7s ease infinite;
+  height: 100%;
+  background-color: #ffffff;
+  animation: fadeInScale 0.3s ease;
+  animation: zoomInOut 7s ease infinite;
 
 }
 
@@ -146,7 +146,7 @@ animation: fadeInScale 0.3s ease;
 
 .chat-message.received {
   align-self: flex-start;
-  background-color: white;
+  background-color: rgb(220, 218, 218);
   color: #023e8a;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
@@ -206,7 +206,7 @@ animation: fadeInScale 0.3s ease;
 
 
 .error-message-chats {
-  color: #eceef1;
+  color: #011e4a;
   background-color: rgba(69, 56, 255, 0.1);
   border-left: 4px solid #4db8ff;
   padding: 10px 16px;

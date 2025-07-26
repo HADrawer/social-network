@@ -22,7 +22,6 @@
 
 
 .creatPost-content {
-  /* background-image: url(../44.jpg); */
   /* background-position: center; */
   background-color: rgb(226, 242, 248);
   background-size: cover;
@@ -125,8 +124,8 @@ label {
   color: #023e8a;
 }
 
-.done-button{
-   background: linear-gradient(135deg, #00b4d8, #0077b6);
+.done-button {
+  background: linear-gradient(135deg, #00b4d8, #0077b6);
   color: white;
   border: none;
   border-radius: 12px;
@@ -186,7 +185,7 @@ button[type="submit"]:hover {
 }
 
 button[type="submit"]:disabled {
-  background:  #023e8a;
+  background: #023e8a;
 
   cursor: not-allowed;
   box-shadow: none;
@@ -272,8 +271,9 @@ button[type="submit"]:disabled {
 }
 
 .modal-window {
-background-image: url(../content.jpg);
-  color:rgb(226, 242, 248);
+  background-color: #023e8a;
+  /* Keep if file is in public folder */
+  color: rgb(226, 242, 248);
   border-radius: 20px;
   padding: 2em;
   width: 90%;
@@ -282,7 +282,7 @@ background-image: url(../content.jpg);
   font-family: 'Segoe UI', 'Roboto', sans-serif;
   position: relative;
   animation: fadeInScale 0.3s ease;
- animation: zoomInOut 7s ease infinite;
+  animation: zoomInOut 7s ease infinite;
 
 }
 

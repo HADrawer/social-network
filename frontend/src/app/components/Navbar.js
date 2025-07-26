@@ -316,7 +316,7 @@ const manageFollow = async (
       {loggedIn && (
       <nav className="navbar">
         <div className="logo" onClick={() => router.push("/")}>
-          King Hashem
+          King Media
         </div>
         <div className="nav-buttons">
           <div className="search-container">
