@@ -13,6 +13,7 @@ export default function AuthPage() {
   const [errorMessage,seterrorMessage] = useState('');
   const [selectedUsers, setSelectedUsers] = useState([]);
    const ImageDiv = useRef(null);
+const [loading, setLoading] = useState(true);
 
    useEffect(() => {
     async function checkSession() {
@@ -26,7 +27,7 @@ export default function AuthPage() {
       if (data.authenticated == true) {
         router.push("/"); 
       }else if (data.authenticated == false){
-        return
+        setLoading(false)
       }
     
     }
@@ -143,6 +144,10 @@ if (age < 18) {
     }
   };
 
+  if (loading) {
+    return <div>Loading...</div>; 
+  }
+  
   return (
     <section className="forms-section">
      <div className="welcome-banner">

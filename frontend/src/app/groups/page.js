@@ -2,10 +2,11 @@
 
 import GroupPage from './GroupPage';
 import {useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 export default function GroupsPage() {
-    const router = useRouter();
+  const router = useRouter();
+  const [loading, setLoading] = useState(true);
 
     useEffect(() => {
           async function checkSession() {
@@ -17,6 +18,8 @@ export default function GroupsPage() {
   
               if (data.authenticated == false) {
                 router.push("/auth");
+              }else {
+                setLoading(false);
               }
             } catch (error) {
               console.error("Session check failed:", error);
@@ -27,7 +30,10 @@ export default function GroupsPage() {
           checkSession();
         }, [router]);
   
-        
+  
+        if (loading) {
+    return <div>Loading...</div>; 
+  }
   
   return (
     <div>

@@ -38,7 +38,7 @@ function CreatePostPage() {
 
   const [showUserPopup, setShowUserPopup] = useState(false);
   const [allUsers, setAllUsers] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const [error, setError] = useState(false);
   const [errorMessage, seterrorMessage] = useState('');
@@ -174,6 +174,9 @@ function CreatePostPage() {
 
   }
   if (ErrorType) return <Internal505 />;
+  if (loading) {
+    return <div>Loading...</div>; 
+  }
 
   return (
     <div>

@@ -14,7 +14,7 @@ function ProfilePageContent(){
   const [posts, setPosts] = useState([]);
   const [isFollowing, setIsFollowing] = useState(null);
     const [profileData, setProfileData] = useState(null);
-
+const [loading, setLoading] = useState(true);
   const [currentUserID ,setCurrentUser] = useState([])
     const [followersCount, setFollowersCount] = useState(0);
   const [followingCount, setFollowingCount] = useState(0);
@@ -38,6 +38,8 @@ function ProfilePageContent(){
 
             if (data.authenticated == false) {
               router.push("/auth");
+            }else{
+               setLoading(false);
             }
           } catch (error) {
             console.error("Session check failed:", error);
@@ -225,6 +227,10 @@ function ProfilePageContent(){
     setShowFollowersModal(false);
     setShowFollowingModal(false);
   }, [id]);
+
+   if (loading) {
+    return <div>Loading...</div>; 
+  }
 
      return (
        <div className="container">

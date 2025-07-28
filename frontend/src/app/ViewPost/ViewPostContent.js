@@ -8,6 +8,7 @@ import { Internal505 } from "../Errors/page";
 import { fileChangeHandler } from "../utils/fileChangeHandler";
 import CheckSession from "../utils/CheckSession";
 import "./ViewPost.css";
+
 export default function ViewPostContent() {
   const [post, setPost] = useState(null);
   const fileInputRef = useRef();
@@ -97,14 +98,11 @@ export default function ViewPostContent() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        setLoading(true);
         await FetchPostByID(id, setPost);
       } catch (error) {
         console.error("Error fetching post:", error);
         setErrorType(error);
-      } finally {
-        setLoading(false);
-      }
+      } 
     };
 
     if (id) {
@@ -143,6 +141,7 @@ export default function ViewPostContent() {
     return <p>Loading post details...</p>;
   }
 
+  
   return (
     <>
       <div className="viewpost-container">

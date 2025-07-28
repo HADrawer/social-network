@@ -8,6 +8,7 @@ import { Internal505 } from "./Errors/page";
 import "./styles/main.css";
 import { useRouter } from "next/navigation";
 
+
 export default function Home() {
   const postDiv = useRef(null);
   const [posts, setPosts] = useState([]);
