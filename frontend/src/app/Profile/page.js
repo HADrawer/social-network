@@ -5,7 +5,6 @@ import { FetchUserByID } from "../utils/FetchUserByID";
 import { FetchPostsByUserID } from "../utils/FetchPostsByUserID";
 import { FetchUserIDbySession } from "../utils/FetchUserIDbySession";
 import Link from "next/link";
-//import { socket, WS_URL } from "../utils/ws";
 import "../styles/Profile.css";
 import { useWebSocket } from "../contexts/WebSocketContext";
 
@@ -23,6 +22,11 @@ function ProfilePageContent(){
   const searchParams = useSearchParams();
   const id = searchParams.get("id");
   const { socket } = useWebSocket();
+
+  const [showFollowersModal, setShowFollowersModal] = useState(false);
+  const [showFollowingModal, setShowFollowingModal] = useState(false);
+  const [followersList, setFollowersList] = useState([]);
+  const [followingList, setFollowingList] = useState([]);
 
      useEffect(() => {
         async function checkSession() {
@@ -187,7 +191,35 @@ function ProfilePageContent(){
 
 
 
-      
+      async function loadFollowers() {
+      if (user.User.is_public === "0" && isFollowing !== "accepted" && user.User.id !== currentUserID) {
+          return;
+        }
+
+      try {
+          const res = await fetch(`http://localhost:8080/api/followers?user_id=${id}`);
+          const data = await res.json();
+          setFollowersList(data.Users);
+          setShowFollowersModal(true);
+        } catch (e) {
+          console.error("Failed to fetch followers:", e);
+        }
+      }
+
+      async function loadFollowing() {
+        if (user.User.is_public === "0" && isFollowing !== "accepted" && user.User.id !== currentUserID) {
+          return;
+        }
+
+        try {
+          const res = await fetch(`http://localhost:8080/api/following?user_id=${id}`);
+          const data = await res.json();
+          setFollowingList(data.Users);
+          setShowFollowingModal(true);
+        } catch (e) {
+          console.error("Failed to fetch following:", e);
+        }
+      }
 
      return (
        <div className="container">
@@ -218,11 +250,12 @@ function ProfilePageContent(){
                  <strong>{Array.isArray(posts) ? posts.length : 0}</strong>
                  <span>Posts</span>
                </div>
-               <div className="statItem">
+               <div className="statItem" onClick={loadFollowers} style={{ cursor: "pointer" }}>
                  <strong style={{ cursor: "pointer" }}>{followersCount}</strong>
                  <span>Followers</span>
                </div>
-               <div className="statItem">
+               
+               <div className="statItem"  onClick={loadFollowing} style={{ cursor: "pointer" }}>
                  <strong style={{ cursor: "pointer" }}>{followingCount}</strong>
                  <span>Following</span>
                </div>
@@ -296,6 +329,7 @@ function ProfilePageContent(){
                          )}
                        </div>
                      </Link>
+                     
                    ))
                  ) : (
                    <p>No posts yet.</p>
@@ -306,6 +340,47 @@ function ProfilePageContent(){
          ) : (
            <p>User Not Found</p>
          )}
+          {showFollowersModal && (
+      <div className="modalOverlay" onClick={() => setShowFollowersModal(false)}>
+        <div className="modalContent" onClick={(e) => e.stopPropagation()}>
+          <h3>Followers</h3>
+          {Array.isArray(followersList) && followersList.length > 0 ? (
+            followersList.map((follower, idx) => (
+              <div key={idx} className="modalUserItem">
+                <img
+                  src={`http://localhost:8080/Image/Users/${follower.avatar}`}
+                  className="modalAvatar"
+                />
+                <span>{follower.nickname || `${follower.first_name} ${follower.last_name}`}</span>
+              </div>
+            ))
+          ) : (
+            <p>No followers found.</p>
+          )}
+        </div>
+      </div>
+    )}
+
+    {showFollowingModal && (
+      <div className="modalOverlay" onClick={() => setShowFollowingModal(false)}>
+        <div className="modalContent" onClick={(e) => e.stopPropagation()}>
+          <h3>Following</h3>
+          {Array.isArray(followingList) && followingList.length > 0 ? (
+            followingList.map((followed, idx) => (
+              <div key={idx} className="modalUserItem">
+                <img
+                  src={`http://localhost:8080/Image/Users/${followed.avatar}`}
+                  className="modalAvatar"
+                />
+                <span>{followed.nickname || `${followed.first_name} ${followed.last_name}`}</span>
+              </div>
+            ))
+          ) : (
+            <p>No following users found.</p>
+          )}
+        </div>
+      </div>
+    )}
        </div>
        );
 }

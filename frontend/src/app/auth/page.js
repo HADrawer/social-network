@@ -58,6 +58,9 @@ export default function AuthPage() {
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
+
+
+   
       const res = await fetch("http://localhost:8080/api/Login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -89,11 +92,27 @@ window.dispatchEvent(new Event("session-changed"));
       return;
     }
 
+    
+
     const nicknameRegex = /^[a-zA-Z0-9_-]+$/;
   if (registerForm.nickname && !nicknameRegex.test(registerForm.nickname)) {
     setErrorMsg("Nickname can only contain letters, numbers, underscores (_) or dashes (-). No spaces or special characters.");
     return;
   }
+
+  const birthDate = new Date(registerForm.date);
+  const today = new Date();
+  let age = today.getFullYear() - birthDate.getFullYear();
+  const m = today.getMonth() - birthDate.getMonth();
+
+  if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+  age--;
+}
+
+if (age < 18) {
+  setErrorMsg("You must be at least 18 years old to register.");
+  return;
+}
 
     const payload = {
       first_name: registerForm.fname,
@@ -151,7 +170,7 @@ window.dispatchEvent(new Event("session-changed"));
                   type="text"
                   value={loginForm.email}
                   onChange={(e) =>
-                    setLoginForm({ ...loginForm, email: e.target.value })
+                    setLoginForm({ ...loginForm, email: e.target.value.toLowerCase() })
                   }
                   required
                 />
@@ -221,7 +240,7 @@ window.dispatchEvent(new Event("session-changed"));
                 <input
                   type="email"
                   value={registerForm.email}
-                  onChange={(e) => setRegisterForm({ ...registerForm, email: e.target.value })}
+                  onChange={(e) => setRegisterForm({ ...registerForm, email: e.target.value.toLowerCase() })}
                   required
                 />
               </div>

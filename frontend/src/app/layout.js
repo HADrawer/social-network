@@ -31,7 +31,6 @@ export default function RootLayout({ children }) {
         <WebSocketProvider>
           <NavbarWrapper />
           {children}
-           <Chatbox />
         </WebSocketProvider>
       </body>
     </html>

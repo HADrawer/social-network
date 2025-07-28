@@ -151,6 +151,7 @@ function EditProfileContent(){
         className="input"
         type="text"
         name="first_name"
+        maxLength={20}
         value={userData.first_name}
         onChange={handleChange}
         required
@@ -163,6 +164,7 @@ function EditProfileContent(){
       <input
         className="input"
         type="text"
+        maxLength={20}
         name="last_name"
         value={userData.last_name}
         onChange={handleChange}
@@ -176,6 +178,7 @@ function EditProfileContent(){
       <input
         className="input"
         type="text"
+        maxLength={23}
         name="nickname"
         value={userData.nickname}
         onChange={handleChange}
@@ -187,6 +190,7 @@ function EditProfileContent(){
       <label className="label-profile">About Me</label>
       <textarea
         className="textarea"
+        maxLength={200}
         name="about_me"
         value={userData.about_me}
         onChange={handleChange}

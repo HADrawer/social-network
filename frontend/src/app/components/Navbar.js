@@ -314,7 +314,8 @@ const manageFollow = async (
     <>
       {/* Navbar always first */}
       {loggedIn && (
-      <nav className="navbar">
+        <div style={{ paddingTop: "60px" }}>
+      <nav className="navbar" >
         <div className="logo" onClick={() => router.push("/")}>
           King Media
         </div>
@@ -394,6 +395,7 @@ const manageFollow = async (
             </>
         </div>
       </nav>
+          </div>
           )}
 
       

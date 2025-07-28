@@ -115,6 +115,13 @@ export default function GroupEvent({ group, onBack }) {
       return;
     }
 
+    const selectedDate = new Date(form.datetime);
+    const now = new Date();
+    if (selectedDate <= now) {
+      setEventWarning("Please choose a future date and time.");
+      return;
+    }
+
     try {
       const data = await FetchUserIDbySession();
       const userID = data.UserID;
