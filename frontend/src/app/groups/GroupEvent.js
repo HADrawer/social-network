@@ -137,11 +137,25 @@ export default function GroupEvent({ group, onBack }) {
 
       socket.send(JSON.stringify(newEvent)); // Send the event
 
+      // Create the event object for immediate display
+      const eventForDisplay = {
+        id: Date.now(), // Temporary ID until real one comes from server
+        title: form.title,
+        description: form.description,
+        event_datetime: form.datetime,
+        creator_id: parseInt(userID),
+        created_at: new Date().toISOString(),
+        options: ["Going", "Not Going"],
+        responses: { "Going": 0, "Not Going": 0 }
+      };
+
+      // Add to events list immediately
+      setEvents(prevEvents => [...prevEvents, eventForDisplay]);
+
       // Reset form and close modal
       setForm({ title: "", description: "", datetime: "" });
       setShowModal(false);
       setEventWarning(""); //  clear warning
-
 
     } catch (error) {
       console.error("Error creating event:", error);
