@@ -221,6 +221,11 @@ function ProfilePageContent(){
         }
       }
 
+      useEffect(() => {
+    setShowFollowersModal(false);
+    setShowFollowingModal(false);
+  }, [id]);
+
      return (
        <div className="container">
          {user ? (
@@ -346,6 +351,10 @@ function ProfilePageContent(){
           <h3>Followers</h3>
           {Array.isArray(followersList) && followersList.length > 0 ? (
             followersList.map((follower, idx) => (
+              <Link
+              key={follower.id}
+              href={`/Profile?id=${follower.id}`}
+              >
               <div key={idx} className="modalUserItem">
                 <img
                   src={`http://localhost:8080/Image/Users/${follower.avatar}`}
@@ -353,6 +362,7 @@ function ProfilePageContent(){
                 />
                 <span>{follower.nickname || `${follower.first_name} ${follower.last_name}`}</span>
               </div>
+              </Link>
             ))
           ) : (
             <p>No followers found.</p>
@@ -367,13 +377,17 @@ function ProfilePageContent(){
           <h3>Following</h3>
           {Array.isArray(followingList) && followingList.length > 0 ? (
             followingList.map((followed, idx) => (
-              <div key={idx} className="modalUserItem">
+             <Link 
+             key={followed.id}
+             href={`/Profile?id=${followed.id}`}>
+             <div key={idx} className="modalUserItem">
                 <img
                   src={`http://localhost:8080/Image/Users/${followed.avatar}`}
                   className="modalAvatar"
                 />
                 <span>{followed.nickname || `${followed.first_name} ${followed.last_name}`}</span>
               </div>
+              </Link>
             ))
           ) : (
             <p>No following users found.</p>
