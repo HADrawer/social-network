@@ -49,16 +49,15 @@ label {
 }
 
 .modal-box {
-  background: #fff;
-  background-image: url(../content.jpg);
+  background: #023e8a;
   background-size: cover;
   background-repeat: no-repeat;
   padding: 24px;
   border-radius: 12px;
   width: 100%;
   max-width: 500px;
-  max-height: 90vh;        /* ✅ limits height */
-  overflow-y: auto;        /* ✅ internal scroll if needed */
+  max-height: 90vh;        /* limits height */
+  overflow-y: auto;        /* internal scroll if needed */
   position: relative;
   display: flex;
   flex-direction: column;
@@ -166,7 +165,7 @@ form button[type="submit"]:hover {
 
 
 
-/***************************************** GroupPage.css ***********************************************/
+/* GroupPage.css */
 
 .group-page-container {
 
@@ -305,7 +304,7 @@ h3 {
 }
 
 
-/* **************************************chat ******************************************* */
+/* chat */
 
 .chat-header {
   display: flex;
@@ -324,7 +323,6 @@ h3 {
   /* flex-shrink: 1; allows the left side to size naturally */
 }
 
-/*  */
 
 
 .back-button {
@@ -373,28 +371,35 @@ h3 {
   position: relative;
 }
 
-/* ✅ Aligns completely to the right */
+/* Aligns completely to the right */
 .message.you {
   margin-left: auto;
   margin-right: 10px;
   background: linear-gradient(to right, #0077B6, #023E8A);
   border-top-right-radius: 0;
   text-align: left;
+  width: 50%;
 
 }
 
 
 
-/* ✅ Aligns completely to the left */
-.message.other {
+/*  Aligns completely to the left */
+.message-other-group {
   margin-right: auto;
   margin-left: 10px;
-  background: white;
-  color: #333;
+  background: linear-gradient(135deg, #53a1d8, #c4e3ea); /* Two-tone blue */
   border-top-left-radius: 0;
   text-align: left;
+  width: 50%;
 }
 
+
+
+.message-other-group .message-content {
+    color: #1d1d1e;
+
+}
 
 
 
@@ -417,11 +422,6 @@ h3 {
   color: #999;
 } */
 
-.message-content {
-  color: #333;
-  font-size: 14px;
-  line-height: 1.4;
-}
 
 .message-form {
   display: flex;
@@ -506,7 +506,7 @@ h3 {
   flex-wrap: wrap;
   justify-content: center;
   gap: 0;
-  /* ❌ Remove spacing between buttons */
+  /* Remove spacing between buttons */
 }
 
 
@@ -540,7 +540,7 @@ h3 {
 
 
 
-/***************************************************** events *******************************************/
+/* events */
 .events{
     background: linear-gradient(135deg, rgb(154, 225, 237), #393a94) !important;
   margin: 1em;
@@ -684,7 +684,7 @@ h3 {
 
 
 
-/****************************************************invite********************************************/
+/* invite */
 
 
 .modal {
@@ -706,8 +706,7 @@ h3 {
 }
 
 .modal-content {
-  background: #fff;
-  background-image: url(../content.jpg);
+  background: #023e8a;
   padding: 24px;
   border-radius: 12px;
   width: 100%;
@@ -787,8 +786,12 @@ h3 {
 /* posts  */
 
 
-.post {
+.post-group {
   background: linear-gradient(135deg, rgb(154, 225, 237), #393a94) !important;
+  padding: 2em;
+  border-radius: 20px;
+  width: 90%;
+  margin: 1.5em;
 
 }
 
@@ -798,6 +801,19 @@ h3 {
 
 
 }
+
+.group-post-image {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 200px;
+  object-fit: contain;
+  border-radius: 8px;
+  margin-top: 10px;
+  display: block;
+}
+
+
 
 /* ===================== COMMENT STYLING ===================== */
 
@@ -813,6 +829,7 @@ h3 {
   border-radius: 10px;
   padding: 12px;
   margin-bottom: 10px;
+  
 }
 
 .comment p {
@@ -969,6 +986,8 @@ h3 {
 
 .message-content {
   word-wrap: break-word;
+   font-size: 14px;
+  line-height: 1.4;
   /* white-space: pre-wrap; */
   color: rgb(244, 238, 226);
 }
@@ -1162,7 +1181,7 @@ h3 {
 
 
 
-/* ****************************image Icons***********************************************8 */
+/* image Icons */
 
 /* for creat post window */
 /* Hide the real file input */
@@ -1241,4 +1260,41 @@ h3 {
   font-size: 1em;
   /* margin-top: 20px; */
   font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+}
+
+
+
+
+
+
+/* Filter Buttons Wrapper */
+.group-filter-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+/* Default button style */
+.group-filter-buttons button {
+  padding: 8px 16px;
+  font-size: 14px;
+  border: 2px solid #0077cc;
+  border-radius: 6px;
+  background-color: white;
+  color: #0077cc;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+}
+
+/* Hover effect */
+.group-filter-buttons button:hover {
+  background-color: #0077cc;
+  color: white;
+}
+
+/* Active button (selected) */
+.group-filter-buttons .active-filter-btn {
+  background-color: #0077cc;
+  color: white;
 }

@@ -1,109 +1,217 @@
-/* ChattingScreen.css */
 .chatting-screen-overlay {
-  position: fixed; /* Stays in place even when scrolling */
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent black background */
+  position: fixed;
+  bottom: 80px;
+  right: 20px;
+  width: 310px;
+  height: 430px;
+  background: #ffffff;
+  border-radius: 14px 14px 0 0;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.25);
+  z-index: 1002;
+  font-family: "Segoe UI", sans-serif;
   display: flex;
-  justify-content: center; /* Center horizontally */
-  align-items: center; /* Center vertically */
-  z-index: 1000; /* Ensure it's on top of other content */
+  flex-direction: column;
 }
 
 .chatting-screen-content {
-  background-color: #fff;
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-  width: 90%; /* Adjust as needed */
-  max-width: 700px; /* Increased max-width for a "screen" feel */
-  height: 90%; /* Take up more height for a "screen" feel */
-  max-height: 90%; /* Limit height for smaller screens */
-  box-sizing: border-box; /* Include padding and border in the element's total width and height */
   display: flex;
   flex-direction: column;
-  overflow: hidden; /* Hide overflow content */
+  height: 100%;
+  background-color: #ffffff;
+  animation: fadeInScale 0.3s ease;
+  animation: zoomInOut 7s ease infinite;
+
+}
+
+@keyframes zoomInOut {
+  0% {
+    background-size: 100%;
+  }
+
+  50% {
+    background-size: 120%;
+  }
+
+  100% {
+    background-size: 100%;
+  }
+}
+
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .chatting-screen-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid #eee;
-  padding-bottom: 10px;
-  margin-bottom: 10px;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, #023e8a, #0077b6);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  gap: 10px;
 }
+
+.back-button-chat {
+  background: none !important;
+  border: none;
+  color: #ffffff;
+  font-size: 20px;
+  cursor: pointer;
+  padding: 0;
+  margin: 0;
+  transition: transform 0.2s ease;
+}
+
+.back-button:hover {
+  transform: translateX(-2px);
+}
+
+.chat-title {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+
+
 
 .chatting-screen-header h2 {
   margin: 0;
-  font-size: 1.5em; /* Slightly larger for a "screen" */
+  font-size: 16px;
+  font-weight: 600;
 }
 
-.close-button {
-  background: none;
+.chatting-screen-header .close-button {
+  background: transparent;
   border: none;
-  font-size: 1.5em; /* Slightly larger */
+  color: white;
+  font-size: 18px;
   cursor: pointer;
-  color: #888;
+  transition: transform 0.2s ease;
 }
 
-.close-button:hover {
-  color: #333;
+.chatting-screen-header .close-button:hover {
+  transform: rotate(90deg);
 }
 
+/* Scrollable chat area */
 .chatting-screen-body {
-  flex-grow: 1; /* Allows it to take up available space */
-  overflow-y: auto; /* Enable scrolling for chat messages */
-  padding-bottom: 10px;
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: #cacbcb transparent;
+}
+
+.chatting-screen-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chatting-screen-body::-webkit-scrollbar-thumb {
+  background-color: #0077b6;
+  border-radius: 3px;
+}
+
+/* Chat messages */
+.chat-message {
+  max-width: 75%;
+  padding: 10px;
+  border-radius: 10px;
+  font-size: 14px;
+  word-wrap: break-word;
+  font-family: Cambria, Georgia, serif;
+  font-weight: bold;
+}
+
+.chat-message.sent {
+  align-self: flex-end;
+  background-color: rgb(181, 233, 253);
+  color: #023e8a;
+}
+
+.chat-message.received {
+  align-self: flex-start;
+  background-color: rgb(220, 218, 218);
+  color: #023e8a;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.message-meta {
+  font-size: 10px;
+  color: #555;
+  margin-bottom: 3px;
 }
 
 .chatting-screen-footer {
+  padding: 10px;
+  background-color: #fff;
+  border-top: 1px solid #ddd;
   display: flex;
-  margin-top: 10px;
   gap: 10px;
 }
 
 .chatting-screen-footer input {
-  flex-grow: 1;
-  padding: 10px; /* Slightly more padding */
-  border: 1px solid #ddd;
-  border-radius: 4px;
+  flex: 1;
+  padding: 6px 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
 }
 
 .chatting-screen-footer button {
-  background-color: #007bff;
+  padding: 6px 14px;
+  background: linear-gradient(135deg, #0077b6, #00b4d8);
   color: white;
   border: none;
-  padding: 10px 20px; /* Slightly more padding */
-  border-radius: 4px;
+  border-radius: 6px;
+  font-size: 14px;
   cursor: pointer;
+  transition: background 0.2s ease;
 }
 
 .chatting-screen-footer button:hover {
-  background-color: #0056b3;
+  background: linear-gradient(135deg, #00b4d8, #48cae4);
 }
 
 
-.chat-message {
-  margin: 5px 0;
-  padding: 8px 12px;
-  border-radius: 12px;
-  width: 100%; /* Make it take full width of the container */
-  word-wrap: break-word;
-  display: flex;
-  flex-direction: column;
+
+.chatting-screen-footer textarea {
+  flex: 1;
+  padding: 6px 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+  resize: none;
+  max-height: 80px;
+  line-height: 1.4;
+  font-family: "Segoe UI", sans-serif;
 }
 
-.chat-message.sent {
-  background-color: #d1e7dd;
-  align-items: flex-end;
-  text-align: right;
-}
 
-.chat-message.received {
-  background-color: #f8d7da;
-  align-items: flex-start;
-  text-align: left;
+
+
+.error-message-chats {
+  color: #011e4a;
+  background-color: rgba(69, 56, 255, 0.1);
+  border-left: 4px solid #4db8ff;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 1em;
+  /* margin-top: 20px; */
+  font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
 }

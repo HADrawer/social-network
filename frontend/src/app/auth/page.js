@@ -2,7 +2,7 @@
 import { useEffect, useState , useRef } from "react";
 import { fileChangeHandler } from "../utils/fileChangeHandler";
 
-import "../styles/auth.css";
+import "./auth.css";
 import { useRouter } from "next/navigation";
 
 export default function AuthPage() {
@@ -126,8 +126,11 @@ window.dispatchEvent(new Event("session-changed"));
 
   return (
     <section className="forms-section">
-      <h1 className="section-title">Welcome</h1> 
-  <p className="subtitle">Let's get you started with your account! </p>
+     <div className="welcome-banner">
+  <h1 className="welcome-title">Welcome</h1>
+  <p className="welcome-subtitle">Let&apos;s get you started with your account!</p>
+
+
       <div className="forms">
         <div className={`form-wrapper ${isLogin ? "is-active" : ""}`}>
           <button
@@ -313,6 +316,7 @@ window.dispatchEvent(new Event("session-changed"));
             </div>
           </form>
         </div>
+      </div>
       </div>
     </section>
   );

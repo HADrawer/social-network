@@ -3,6 +3,8 @@ import "./globals.css";
 import Navbar from "./components/Navbar";
 import { WebSocketProvider } from "./contexts/WebSocketContext";
 import NavbarWrapper from "./components/NavbarWrapper";
+import Chatbox from "./components/Chatbox"; 
+
 
 
 
@@ -27,8 +29,9 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
         <WebSocketProvider>
-           <NavbarWrapper />
+          <NavbarWrapper />
           {children}
+           <Chatbox />
         </WebSocketProvider>
       </body>
     </html>

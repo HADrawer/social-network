@@ -2,7 +2,6 @@
 import { useState, useEffect } from "react";
 import { FetchAllGroups } from "../utils/FetchAllGroups";
 import "./group.css";
-import { WS_URL } from "../utils/ws";
 import { FetchUserIDbySession } from "../utils/FetchUserIDbySession";
 import { useWebSocket } from "../contexts/WebSocketContext";
 
@@ -10,41 +9,34 @@ export default function GroupLists({ onGroupClick }) {
   const [groups, setGroups] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [requestStatuses, setRequestStatuses] = useState({}); // Track per group
+  const [requestStatuses, setRequestStatuses] = useState({});
+  const [filter, setFilter] = useState("all");
 
   const { socket } = useWebSocket();
 
   const sendWebSocketMessage = async (group) => {
-    if (!('WebSocket' in window)) {
-      console.error('WebSockets are not supported by your browser.');
+    if (!("WebSocket" in window)) {
+      console.error("WebSockets are not supported by your browser.");
       return;
     }
 
-    //const socket  = new WebSocket(WS_URL);
-
     const data = await FetchUserIDbySession();
     const userID = data.UserID;
-    console.log('WebSocket connected! User ID:', userID);
 
     const message = {
-      type: 'get_group_chat_history',
+      type: "get_group_chat_history",
       to: group.id,
       from: userID,
     };
 
     socket.send(JSON.stringify(message));
-    console.log('JSON WebSocket message sent:', message);
-
-  }
-
-
+  };
 
   const fetchGroups = async () => {
     try {
       setLoading(true);
       setError(null);
       const fetchedGroups = await FetchAllGroups();
-      console.table("Groups received:", fetchedGroups);
       setGroups(fetchedGroups);
     } catch (error) {
       console.error("Failed to fetch groups:", error);
@@ -68,32 +60,17 @@ export default function GroupLists({ onGroupClick }) {
   const handleRequestToJoin = async (id, creator_id) => {
     try {
       setRequestStatuses((prev) => ({ ...prev, [id]: "pending" }));
-
-      /*
-      const response = await fetch(
-        `http://localhost:8080/api/RequestJoin?id=${id}`,
-        {
-          method: "POST",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
-      );
-      */
-
       const data = await FetchUserIDbySession();
       const userID = data.UserID;
-      console.log("WebSocket connected! User ID:", userID);
+
       const request = {
         type: "sendRequestToJoinGroup",
         related_user_id: parseInt(userID),
         related_group_id: parseInt(id),
         creator_id: parseInt(creator_id),
       };
-      console.table(request);
-      socket.send(JSON.stringify(request));
 
+      socket.send(JSON.stringify(request));
 
       setRequestStatuses((prev) => ({ ...prev, [id]: "requested" }));
     } catch (e) {
@@ -119,6 +96,11 @@ export default function GroupLists({ onGroupClick }) {
     }
   };
 
+  const filteredGroups =
+    filter === "your"
+      ? groups.filter((group) => group.request_status_id === "5")
+      : groups;
+
   if (loading) {
     return (
       <div className="group-list-container">
@@ -140,9 +122,24 @@ export default function GroupLists({ onGroupClick }) {
 
   return (
     <div className="group-list-container">
+      <div className="group-filter-buttons">
+        <button
+          className={filter === "your" ? "active-filter-btn" : ""}
+          onClick={() => setFilter("your")}
+        >
+          Your Groups
+        </button>
+        <button
+          className={filter === "all" ? "active-filter-btn" : ""}
+          onClick={() => setFilter("all")}
+        >
+          All Groups
+        </button>
+      </div>
+
       <div className="group-list">
-        {groups.length > 0 ? (
-          groups.map((group) => {
+        {filteredGroups.length > 0 ? (
+          filteredGroups.map((group) => {
             const requestStatus = requestStatuses[group.id];
             const buttonInfo = getButtonContent(group.id, requestStatus);
 
@@ -151,21 +148,23 @@ export default function GroupLists({ onGroupClick }) {
                 key={group.id}
                 className="group-item clickable"
                 onClick={() => {
-                  if (group.isMember &&
-                    group.request_status_id != "1"
+                  if (
+                    group.isMember &&
+                    group.request_status_id !== "1"
                   ) {
-                    handleGroupClick(group)
+                    handleGroupClick(group);
                     sendWebSocketMessage(group);
-                    console.log("Group clicked:", group.id);
                   }
-
-                }
-                }
+                }}
               >
                 <h3>{group.title}</h3>
                 <p>{group.description}</p>
                 <small>
                   Created: {new Date(group.created_at).toLocaleDateString()}
+                  <br />
+                  Created by: {group.creator_name}
+                  <br />
+                  Members: {group.members_count}
                 </small>
                 <div>
                   {!group.isMember && !group.isInvited ? (
@@ -181,17 +180,18 @@ export default function GroupLists({ onGroupClick }) {
                         <button
                           type="submit"
                           disabled={buttonInfo.disabled}
-                          className={requestStatus === "error" ? "error-button" : ""}
+                          className={
+                            requestStatus === "error" ? "error-button" : ""
+                          }
                         >
                           {buttonInfo.text}
                         </button>
                       </div>
                     </form>
-
                   ) : (
                     <div>
                       {group.request_status_id === "1" ? (
-                        <span className="member-label">Your are invited</span>
+                        <span className="member-label">You are invited</span>
                       ) : group.request_status_id === "5" ? (
                         <span className="member-label">Your group</span>
                       ) : group.request_status_id === "2" ? (

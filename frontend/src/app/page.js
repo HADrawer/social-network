@@ -43,7 +43,6 @@ export default function Home() {
   return (
     <Suspense fallback={<div>Loading...</div>}>
       <div className="main-content">
-        <h1>Frontend</h1>
         {loading ? (
           <div>Loading posts...</div>
         ) : (

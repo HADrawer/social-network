@@ -7,7 +7,7 @@ import {
   NotificationContainer,
   fetchNotifications,
 } from "../utils/notification/notification_container";
-import "../styles/nav.css";
+// import "../styles/nav.css";
 import { useWebSocket } from "../contexts/WebSocketContext";
 import { AiFillHome, AiOutlinePlus } from "react-icons/ai";
 import { FaUser, FaUsers } from "react-icons/fa";
@@ -316,7 +316,7 @@ const manageFollow = async (
       {loggedIn && (
       <nav className="navbar">
         <div className="logo" onClick={() => router.push("/")}>
-          King Hashem
+          King Media
         </div>
         <div className="nav-buttons">
           <div className="search-container">

@@ -1,14 +1,23 @@
 "use client";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation"; 
 import { useWebSocket } from "../contexts/WebSocketContext";
 import { FetchUserIDbySession } from "../utils/FetchUserIDbySession";
 import ChatUser from "./ChatUser.js";
 import "./ChatBox.css";
+import { BsChatDotsFill } from "react-icons/bs";
+
 
 export default function Chatbox() {
+  const pathname = usePathname(); 
   const [isOpen, setIsOpen] = useState(false);
   const [users, setUsers] = useState([]);
   const { socket } = useWebSocket();
+
+  const handleGetUserList = async()=>{
+    const data = await FetchUserIDbySession();
+    socket.send(JSON.stringify({ type: "get_users", from: data.UserID }));
+  }
 
   useEffect(() => {
     if (!socket) return;
@@ -34,16 +43,13 @@ export default function Chatbox() {
     };
   }, [socket]);
 
-    const handleGetUserList = async()=>{
-      const data = await FetchUserIDbySession();
-      socket.send(JSON.stringify({ type: "get_users", from: data.UserID }));
-    }
-
   useEffect(() => {
     if (isOpen && socket) {
         handleGetUserList();
     }
-  }, [isOpen, socket]);
+  }, [isOpen, socket, handleGetUserList]);
+
+  if (pathname.startsWith("/auth")) return null;  // Don't render on login or auth page
 
   return (
     <>
@@ -66,7 +72,7 @@ export default function Chatbox() {
         onClick={() => setIsOpen(true)}
         aria-label="Open Chat"
       >
-        💬
+          <BsChatDotsFill />
       </button>
     </>
   );
