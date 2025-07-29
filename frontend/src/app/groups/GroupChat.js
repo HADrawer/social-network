@@ -344,6 +344,7 @@ export default function GroupChat({ group, onBack }) {
         <input
           type="text"
           className="message-input"
+          maxLength={200}
           value={newMessage}
           onChange={(e) => setNewMessage(e.target.value)}
           placeholder="Type your message..."

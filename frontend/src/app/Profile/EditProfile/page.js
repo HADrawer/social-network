@@ -112,6 +112,10 @@ function EditProfileContent(){
     if (userData.nickname && !/^[a-zA-Z0-9_.-]+$/.test(userData.nickname)) {
     newErrors.nickname = "Only letters, numbers, '.', '-', '_' are allowed.";
     }
+    if (userData.about_me.length > 200) {
+    newErrors.about_me = "About Me should be at least 200 characters.";
+  }
+
 
      setErrors(newErrors);
 
@@ -195,6 +199,11 @@ function EditProfileContent(){
         value={userData.about_me}
         onChange={handleChange}
       />
+        <br/>
+        <br/>
+      {errors.about_me && (
+        <p className="error">{errors.about_me}</p>
+      )}
 
       <label className="label-profile">Account Privacy</label>
       <select

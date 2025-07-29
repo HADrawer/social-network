@@ -110,6 +110,7 @@ function ChattingScreen({ userName, onClose, chatHistory: initialChatHistory }) 
             rows="1"
             placeholder="Type a message..."
             value={messageText}
+            maxLength={200}
             onChange={(e) => setMessageText(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {

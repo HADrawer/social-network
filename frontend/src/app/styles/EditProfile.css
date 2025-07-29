@@ -102,7 +102,7 @@ h2 {
 }
 
 .error {
-  color: #ffd6d6;
+  color: red;
   font-size: 0.9rem;
   margin-top: -12px;
   margin-bottom: 12px;
